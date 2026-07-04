@@ -1,25 +1,15 @@
-Request comes in
-        │
-        ▼
-Get client's IP
-        │
-        ▼
-Does a Redis key for this IP exist?
-        │
-   ┌────┴────┐
-   │         │
- No         Yes
-   │         │
-SET key      INCR key
-count=1      count++
-EXPIRE 10s
-   │         │
-   └────┬────┘
-        ▼
-Is count > Max_Allowed_Req?
-        │
-   ┌────┴─────┐
-   │          │
-  Yes        No
-429 Too Many  next()
-Requests
+```mermaid
+flowchart TD
+    A[Request Comes In] --> B[Get Client IP]
+    B --> C{Redis Key Exists?}
+
+    C -- No --> D[Set Count = 1]
+    D --> E[Set Expiry = 10s]
+
+    C -- Yes --> F[Increment Count]
+    E --> G{Count > Limit?}
+    F --> G
+
+    G -- Yes --> H[429 Too Many Requests]
+    G -- No --> I[Process Request]
+```
